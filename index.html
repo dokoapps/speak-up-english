@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speak Up English - अंग्रेजी बोल्ने अभ्यास</title>
+<meta name="description" content="Practise spoken English for interviews, shops and offices with spoken prompts, model answers, and Nepali and Hindi help.">
+<style>
+:root{--bg:#0d0f14;--panel:#161a22;--text:#f2f4f8;--muted:#9aa3b2;--accent:#b7f36b;--line:#262c38;--bad:#ff6fa6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+header,main,footer{max-width:760px;margin:0 auto;padding:24px 20px}
+h1{font-size:28px;margin:8px 0 4px}
+.sub{color:var(--muted);margin:0 0 16px}
+.scenes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.en{font-size:22px;margin:0 0 6px}
+.ne{color:var(--muted);margin:0 0 12px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+button{background:var(--accent);color:#0d0f14;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;font-size:15px}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+input[type=text]{flex:1;min-width:200px;background:#0d0f14;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px}
+.ok{color:var(--accent)}
+.no{color:var(--bad)}
+.model{color:var(--muted);font-size:15px;margin-top:10px}
+.muted{color:var(--muted);font-size:14px}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 10px}
+.bar span{display:block;height:100%;background:var(--accent);width:0}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <p class="muted">Doko Apps</p>
+  <h1>Speak Up English</h1>
+  <p class="sub">अंग्रेजी बोल्ने अभ्यास। दृश्य छान्नुहोस्, प्रश्न सुन्नुहोस्, आफ्नो जवाफ बोल्नुहोस् वा टाइप गर्नुहोस्।</p>
+  <div class="scenes" id="scenes"></div>
+  <div class="bar"><span id="bar"></span></div>
+  <p class="muted" id="status"></p>
+</header>
+<main>
+  <div id="stage"></div>
+</main>
+<footer>
+  <p>© Doko Apps · <a href="https://dokoapps.github.io/">Doko Apps</a></p>
+</footer>
+<script>
+var SCENES = [
+  {id:"interview", name:"अन्तर्वार्ता", lines:[
+    {q:"Tell me about yourself.", ne:"आफ्नो बारेमा भन्नुहोस्।", model:"My name is Ram. I have three years of work experience.", keys:["name","work","experience","years","am"]},
+    {q:"Why do you want this job?", ne:"तपाईं यो जागिर किन चाहनुहुन्छ?", model:"I want to learn and help the company grow.", keys:["job","learn","help","company","work","experience"]},
+    {q:"When can you start?", ne:"तपाईं कहिले सुरु गर्न सक्नुहुन्छ?", model:"I can start next week.", keys:["start","week","tomorrow","today","monday","soon","now"]}
+  ]},
+  {id:"shop", name:"पसल", lines:[
+    {q:"Hello, can I help you?", ne:"नमस्ते, म तपाईंलाई सहयोग गर्न सक्छु?", model:"Yes, I am looking for a shirt.", keys:["looking","shirt","need","want","yes"]},
+    {q:"What size do you need?", ne:"तपाईंलाई कुन साइज चाहिन्छ?", model:"Medium, please.", keys:["medium","large","small","size","please"]},
+    {q:"Do you want to pay by card or cash?", ne:"तपाईं कार्ड वा नगद कसरी तिर्नुहुन्छ?", model:"Cash, please.", keys:["cash","card","pay","please"]}
+  ]},
+  {id:"office", name:"कार्यालय", lines:[
+    {q:"Good morning. Did you finish the report?", ne:"शुभ प्रभात। तपाईंले रिपोर्ट सकाउनुभयो?", model:"Yes, I finished it this morning.", keys:["yes","finished","done","report","morning"]},
+    {q:"When can you send it to me?", ne:"तपाईंले मलाई कहिले पठाउन सक्नुहुन्छ?", model:"I will send it by noon.", keys:["send","today","noon","by","will","now"]},
+    {q:"Thanks. Can you join the meeting at two?", ne:"धन्यवाद। तपाईं दुईबजेको बैठकमा आउन सक्नुहुन्छ?", model:"Sure, I will be there.", keys:["sure","yes","there","will","okay","ok"]}
+  ]}
+];
+var KEY = "sue-progress";
+var sceneIndex = 0, lineIndex = 0, score = 0, answered = false;
+var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+function loadProgress(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+function saveProgress(o){ try { localStorage.setItem(KEY, JSON.stringify(o)); } catch(e){} }
+function say(text){
+  if (!("speechSynthesis" in window)) return;
+  var u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.95;
+  window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+}
+function normalize(s){ return (" " + s.toLowerCase().replace(/[^a-zs']/g, " ").replace(/s+/g, " ") + " "); }
+function judge(answer, keys){
+  var words = normalize(answer), hits = keys.filter(function(k){ return words.indexOf(" " + k + " ") !== -1; });
+  return {pass: hits.length >= 1 && answer.trim().length > 0, hits: hits};
+}
+function renderScenes(){
+  var box = document.getElementById("scenes"); box.innerHTML = "";
+  SCENES.forEach(function(s, i){
+    var b = document.createElement("button");
+    b.className = i === sceneIndex ? "" : "ghost"; b.textContent = s.name;
+    b.onclick = function(){ sceneIndex = i; lineIndex = 0; score = 0; render(); };
+    box.appendChild(b);
+  });
+}
+function renderLine(){
+  var stage = document.getElementById("stage"); stage.innerHTML = "";
+  var scene = SCENES[sceneIndex], line = scene.lines[lineIndex];
+  var card = document.createElement("div"); card.className = "card";
+  var q = document.createElement("p"); q.className = "en"; q.textContent = line.q;
+  var ne = document.createElement("p"); ne.className = "ne"; ne.textContent = line.ne;
+  card.appendChild(q); card.appendChild(ne);
+  var row = document.createElement("div"); row.className = "row";
+  var listen = document.createElement("button"); listen.className = "ghost"; listen.textContent = "🔊 प्रश्न सुन्नुहोस्";
+  listen.onclick = function(){ say(line.q); };
+  row.appendChild(listen);
+  var mic = document.createElement("button"); mic.className = "ghost"; mic.textContent = "🎤 बोल्नुहोस्";
+  if (!Rec) { mic.disabled = true; mic.textContent = "🎤 यो browser मा बोल्ने सुविधा छैन"; }
+  row.appendChild(mic);
+  var input = document.createElement("input"); input.type = "text"; input.placeholder = "यहाँ अंग्रेजीमा जवाफ टाइप गर्नुहोस्";
+  var fb = document.createElement("p"); fb.className = "model";
+  var submit = document.createElement("button"); submit.textContent = "जाँच्नुहोस्";
+  function check(){
+    if (answered) return;
+    var res = judge(input.value, line.keys);
+    answered = true;
+    if (res.pass) { score++; fb.className = "model ok"; fb.textContent = "राम्रो! जवाफमा केही शब्द मिल्यो।"; }
+    else { fb.className = "model no"; fb.textContent = "अलि फरक छ। नमूना जवाफ हेर्नुहोस्।"; }
+    fb.textContent += "  नमूना: " + line.model;
+    submit.disabled = true; mic.disabled = true;
+    var next = document.createElement("button"); next.textContent = lineIndex < scene.lines.length - 1 ? "अर्को प्रश्न" : "नतिजा हेर्नुहोस्";
+    next.onclick = function(){
+      if (lineIndex < scene.lines.length - 1) { lineIndex++; answered = false; renderLine(); }
+      else { finish(); }
+    };
+    row.appendChild(next);
+  }
+  submit.onclick = check;
+  if (Rec) {
+    mic.onclick = function(){
+      var r = new Rec(); r.lang = "en-US"; r.interimResults = false; r.maxAlternatives = 1;
+      mic.disabled = true; mic.textContent = "🎤 सुनिँदै…";
+      r.onresult = function(e){ input.value = e.results[0][0].transcript; mic.disabled = false; mic.textContent = "🎤 फेरि बोल्नुहोस्"; check(); };
+      r.onerror = function(){ mic.disabled = false; mic.textContent = "🎤 बोल्नुहोस्"; fb.textContent = "आवाज सुनिएन। टाइप गर्नुहोस्।"; };
+      r.onend = function(){ mic.disabled = false; if (mic.textContent === "🎤 सुनिँदै…") mic.textContent = "🎤 बोल्नुहोस्"; };
+      r.start();
+    };
+  }
+  row.appendChild(submit);
+  card.appendChild(input);
+  card.appendChild(row);
+  card.appendChild(fb);
+  stage.appendChild(card);
+  input.focus();
+  var prog = document.getElementById("status");
+  prog.textContent = scene.name + ": प्रश्न " + (lineIndex + 1) + " / " + scene.lines.length;
+  document.getElementById("bar").style.width = Math.round(lineIndex / scene.lines.length * 100) + "%";
+}
+function finish(){
+  var scene = SCENES[sceneIndex], p = loadProgress();
+  p[scene.id] = Math.max(p[scene.id] || 0, score); saveProgress(p);
+  var stage = document.getElementById("stage"); stage.innerHTML = "";
+  var card = document.createElement("div"); card.className = "card";
+  var t = document.createElement("p"); t.className = "en"; t.textContent = scene.name + " पूरा भयो";
+  var s = document.createElement("p"); s.className = "ne"; s.textContent = "तपाईंले " + scene.lines.length + " मध्ये " + score + " प्रश्नमा जवाफ मिलाउनुभयो।";
+  var again = document.createElement("button"); again.textContent = "फेरि अभ्यास गर्नुहोस्";
+  again.onclick = function(){ lineIndex = 0; score = 0; answered = false; render(); };
+  card.appendChild(t); card.appendChild(s); card.appendChild(again);
+  stage.appendChild(card);
+  document.getElementById("bar").style.width = "100%";
+  document.getElementById("status").textContent = "सबै दृश्यको सर्वोत्तम नतिजा सुरक्षित छ।";
+}
+function render(){
+  renderScenes();
+  answered = false;
+  renderLine();
+}
+render();
+</script>
+</body>
+</html>
