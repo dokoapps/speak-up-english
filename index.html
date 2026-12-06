@@ -135,6 +135,107 @@ var SCENES = [
     {lv:"advanced", q:"Take this medicine twice a day after food. Do you understand?", ne:"यो औषधि दिनको दुई पटक खानापछि खानुहोस्। बुझ्नुभयो?", model:"Yes, I understand. Should I take it with water, and what if I miss a dose?", groups:[["yes","understand","got it"],["water","food","meal"],["miss","forget","missed"],["dose","tablet","pill"]]}
    ]}
 ];
+var TALK = {
+  interview: [
+    {bot:"Hello, please have a seat. Can you tell me about yourself?", opts:[{keys:["my name","i am","name is","i'm"], reply:"Thank you for sharing that."}], fb:"Try: My name is Ram, and I am a hard worker."},
+    {bot:"What kind of work have you done before?", opts:[{keys:["construction","driver","security","hotel","cook","sales","office","worked","work"], reply:"That is good experience."}], fb:"Try: I worked as a driver for three years."},
+    {bot:"Why do you want to work with us?", opts:[{keys:["learn","grow","help","good company","opportunity","want"], reply:"That is a strong reason."}], fb:"Try: I want to learn and grow with your company."},
+    {bot:"Thank you for your time. Do you have any questions for us?", opts:[{keys:["salary","when","start","no","thank","question"], reply:"Thank you. We will contact you soon. Have a great day!"}], fb:"Try: When can I start? or: No, thank you."}
+  ],
+  shop: [
+    {bot:"Hi, welcome! Can I help you find something?", opts:[{keys:["looking","need","want","shirt","jacket","shoes","pants"], reply:"Sure, let me help you."}], fb:"Try: Yes, I'm looking for a shirt."},
+    {bot:"What size do you need?", opts:[{keys:["medium","large","small","xl","size"], reply:"Good choice."}], fb:"Try: I need a medium, please."},
+    {bot:"Would you like to try it on?", opts:[{keys:["yes","sure","okay","please"], reply:"The fitting room is over there."}, {keys:["no","not now","thanks"], reply:"No problem. Let me know if you need anything."}], fb:"Try: Yes, please, or No, thanks."},
+    {bot:"How would you like to pay, by card or cash?", opts:[{keys:["card"], reply:"Sure, please tap your card on the machine."}, {keys:["cash"], reply:"Okay, here is your change. Thank you!"}], fb:"Try: By card, please. or Cash, please."}
+  ],
+  restaurant: [
+    {bot:"Welcome! How many people are in your party?", opts:[{keys:["two","2","three","3","four","4","one","1","just me","me"], reply:"Please follow me. Here is your table."}], fb:"Try: A table for two, please."},
+    {bot:"What would you like to drink?", opts:[{keys:["tea","coffee","water","juice","lassi","cola"], reply:"Coming right up."}], fb:"Try: I'd like a cup of tea, please."},
+    {bot:"Are you ready to order your food?", opts:[{keys:["yes","ready","chicken","rice","fish","vegetable","pizza","noodles","menu","order"], reply:"Great choice."}, {keys:["not yet","few minutes","no"], reply:"Take your time. I'll be back shortly."}], fb:"Try: Yes, I'd like the chicken rice, please."},
+    {bot:"Any allergies I should know about?", opts:[{keys:["no","nothing","none","thanks","thank"], reply:"Your food will be ready soon. Enjoy your meal!"}, {keys:["allergic","allergy","peanut","nut"], reply:"Thank you for telling me. I'll check with the kitchen."}], fb:"Try: No, thank you. or Yes, I'm allergic to peanuts."}
+  ],
+  doctor: [
+    {bot:"Hello, what brings you in today?", opts:[{keys:["headache","fever","cough","pain","stomach","cold","sick","not well"], reply:"I see. Let me ask a few questions."}], fb:"Try: I have a headache and fever."},
+    {bot:"How long have you had these symptoms?", opts:[{keys:["days","day","week","since","hours","yesterday"], reply:"Okay, thank you."}], fb:"Try: For about three days."},
+    {bot:"Do you have any allergies to medicine?", opts:[{keys:["no","not","none"], reply:"Good. I'll write you a prescription."}, {keys:["yes","allergic","allergy"], reply:"Thank you for telling me. I will prescribe something safe."}], fb:"Try: No, I'm not allergic."},
+    {bot:"Take this twice a day after food. Do you have any questions?", opts:[{keys:["water","food","how","when","before","after","dose","twice","no","thank"], reply:"Good. Get well soon, and take care!"}], fb:"Try: Should I take it with water? or No, thank you."}
+  ]
+};
+var T = {scene:null, step:0, log:[], miss:0};
+var CHAT_KEY = "sue2-talk-done";
+function botSay(text){ T.log.push({who:"bot", text:text}); speak(text); }
+function userKeysMatch(answer, keys){ var t = norm(answer); return keys.some(function(k){ return t.indexOf(" " + k + " ") !== -1; }); }
+function startTalk(id){
+  T = {scene:id, step:0, log:[], miss:0};
+  botSay(TALK[id][0].bot);
+  renderTalk();
+}
+function handleUser(text){
+  var flow = TALK[T.scene], step = flow[T.step];
+  if (!text.trim()) return;
+  T.log.push({who:"user", text:text});
+  var hit = null;
+  step.opts.forEach(function(o){ if (!hit && userKeysMatch(text, o.keys)) hit = o; });
+  if (!hit) {
+    T.miss++;
+    botSay("Sorry, I did not catch that. " + step.fb);
+  } else {
+    botSay(hit.reply);
+    T.step++;
+    if (T.step < flow.length) botSay(flow[T.step].bot);
+  }
+  renderTalk();
+}
+function renderTalk(){
+  setTop(true);
+  var flow = TALK[T.scene], sc = SCENES.find(function(x){ return x.id === T.scene; });
+  var app = document.getElementById("app"); app.innerHTML = "";
+  var done = T.step >= flow.length;
+  app.appendChild(el("p", "muted", sc.name + " · कुराकानी मोड · चरण " + Math.min(T.step + 1, flow.length) + " / " + flow.length + " · गलत बुझेको: " + T.miss));
+  var bar = el("div", "bar"); var fill = el("span"); fill.style.width = Math.round(T.step / flow.length * 100) + "%"; bar.appendChild(fill); app.appendChild(bar);
+  var box = el("div", "card");
+  T.log.forEach(function(m){
+    var p = el("p", m.who === "bot" ? "en" : "ne", (m.who === "bot" ? "🤖 " : "🙂 ") + m.text);
+    p.style.textAlign = m.who === "bot" ? "left" : "right";
+    box.appendChild(p);
+  });
+  app.appendChild(box);
+  if (done) {
+    var c = el("div", "card");
+    c.appendChild(el("p", "en", "कुराकानी पूरा भयो 🎉"));
+    c.appendChild(el("p", "ne", "गलत बुझेको पटक: " + T.miss + ". जति कम, त्यति राम्रो।"));
+    var p = loadP(); p["talk_" + T.scene] = true; saveP(p);
+    var r = el("div", "row");
+    r.appendChild(btn("फेरि कुराकानी", "", function(){ startTalk(T.scene); }));
+    r.appendChild(btn("सिकाइमा फर्कनुहोस्", "ghost", function(){ startScene(T.scene); }));
+    c.appendChild(r);
+    app.appendChild(c);
+    return;
+  }
+  var card = el("div", "card");
+  var input = el("input"); input.type = "text"; input.placeholder = "यहाँ अंग्रेजीमा जवाफ बोल्नुहोस् वा टाइप गर्नुहोस्";
+  var row = el("div", "row");
+  var send = btn("पठाउनुहोस्", "", function(){ var v = input.value; input.value = ""; handleUser(v); });
+  input.onkeydown = function(e){ if (e.key === "Enter") send.click(); };
+  var mic = btn(Rec ? "🎤 बोल्नुहोस्" : "🎤 यो browser मा छैन", "ghost", null);
+  if (!Rec) mic.disabled = true;
+  else mic.onclick = function(){
+    var r = new Rec(); r.lang = "en-US"; r.interimResults = false; r.maxAlternatives = 1;
+    mic.textContent = "🎤 सुनिँदै…"; mic.disabled = true;
+    r.onresult = function(e){ mic.disabled = false; mic.textContent = "🎤 बोल्नुहोस्"; handleUser(e.results[0][0].transcript); };
+    r.onerror = function(){ mic.disabled = false; mic.textContent = "🎤 बोल्नुहोस्"; };
+    r.onend = function(){ mic.disabled = false; mic.textContent = "🎤 बोल्नुहोस्"; };
+    r.start();
+  };
+  row.appendChild(mic);
+  row.appendChild(send);
+  row.appendChild(btn("💡 नमूना", "ghost", function(){ botSay("Hint: " + flow[T.step].fb); renderTalk(); }));
+  row.appendChild(btn("🔊 सुन्नुहोस्", "ghost", function(){ speak(flow[T.step].bot); }));
+  card.appendChild(input);
+  card.appendChild(row);
+  app.appendChild(card);
+  input.focus();
+}
 var KEY = "sue2-progress";
 var state = {view:"home", level:"all", scene:null, lines:[], idx:0, scores:[], hintOn:false, checked:false};
 var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -262,6 +363,7 @@ function renderLesson(){
   vocab.appendChild(t);
   vocab.appendChild(el("p", "muted", "सुझाव: " + s.tip));
   app.appendChild(vocab);
+  if (TALK[s.id]) { var tb = el("div", "row"); tb.appendChild(btn("💬 कुराकानी मोड (बोल्दै कुराकानी)", "", function(){ startTalk(s.id); })); app.appendChild(tb); }
   input.focus();
 }
 function finish(){
