@@ -4,163 +4,286 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Speak Up English - अंग्रेजी बोल्ने अभ्यास</title>
-<meta name="description" content="Practise spoken English for interviews, shops and offices with spoken prompts, model answers, and Nepali and Hindi help.">
+<meta name="description" content="Practise spoken English in eight real-life scenes at three levels, with spoken prompts, hints, model answers, vocabulary, scoring and Nepali help.">
 <style>
-:root{--bg:#0d0f14;--panel:#161a22;--text:#f2f4f8;--muted:#9aa3b2;--accent:#b7f36b;--line:#262c38;--bad:#ff6fa6}
+:root{--bg:#0d0f14;--panel:#161a22;--panel2:#1d222c;--text:#f2f4f8;--muted:#9aa3b2;--accent:#b7f36b;--line:#262c38;--bad:#ff6fa6;--warn:#ffd166}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
-header,main,footer{max-width:760px;margin:0 auto;padding:24px 20px}
-h1{font-size:28px;margin:8px 0 4px}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{max-width:820px;margin:0 auto;padding:22px 18px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{color:var(--muted);font-size:14px}
+h1{font-size:28px;margin:4px 0 6px}
 .sub{color:var(--muted);margin:0 0 16px}
-.scenes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}
+.stat b{display:block;font-size:20px;color:var(--accent)}
+.stat span{font-size:13px;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.scene{cursor:pointer;transition:transform .15s,border-color .15s}
+.scene:hover{transform:translateY(-2px);border-color:var(--accent)}
+.scene h3{margin:0 0 4px;font-size:19px}
+.scene p{margin:0;color:var(--muted);font-size:14px}
+.stars{color:var(--warn);letter-spacing:2px;margin-top:8px;font-size:15px}
 .en{font-size:22px;margin:0 0 6px}
 .ne{color:var(--muted);margin:0 0 12px;font-size:15px}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 button{background:var(--accent);color:#0d0f14;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;font-size:15px}
 button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
-button:disabled{opacity:.5;cursor:default}
-input[type=text]{flex:1;min-width:200px;background:#0d0f14;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px}
+button.on{background:var(--accent);color:#0d0f14}
+button:disabled{opacity:.45;cursor:default}
+input[type=text]{width:100%;background:#0d0f14;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 14px}
+.bar span{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.muted{color:var(--muted);font-size:14px}
 .ok{color:var(--accent)}
 .no{color:var(--bad)}
-.model{color:var(--muted);font-size:15px;margin-top:10px}
-.muted{color:var(--muted);font-size:14px}
-.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 10px}
-.bar span{display:block;height:100%;background:var(--accent);width:0}
-footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+.hint{color:var(--warn)}
+.fb{margin-top:12px;padding:12px;border-radius:10px;background:var(--panel2);font-size:15px}
+.fb p{margin:6px 0}
+details{margin-top:10px;background:var(--panel2);border-radius:10px;padding:10px 14px}
+details summary{cursor:pointer;color:var(--accent);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:6px 4px;border-bottom:1px solid var(--line)}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:24px;padding-top:14px}
 a{color:var(--accent)}
+@media (max-width:520px){h1{font-size:24px}.en{font-size:19px}}
 </style>
 </head>
 <body>
-<header>
-  <p class="muted">Doko Apps</p>
-  <h1>Speak Up English</h1>
-  <p class="sub">अंग्रेजी बोल्ने अभ्यास। दृश्य छान्नुहोस्, प्रश्न सुन्नुहोस्, आफ्नो जवाफ बोल्नुहोस् वा टाइप गर्नुहोस्।</p>
-  <div class="scenes" id="scenes"></div>
-  <div class="bar"><span id="bar"></span></div>
-  <p class="muted" id="status"></p>
-</header>
-<main>
-  <div id="stage"></div>
-</main>
-<footer>
-  <p>© Doko Apps · <a href="https://dokoapps.github.io/">Doko Apps</a></p>
-</footer>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="brand">Doko Apps</div>
+      <h1>Speak Up English</h1>
+    </div>
+    <button class="ghost" id="homeBtn" style="display:none">होम</button>
+  </div>
+  <p class="sub" id="subtitle">वास्तविक दैनिक दृश्यहरूमा अंग्रेजी बोल्ने अभ्यास। सुन्नुहोस्, हिन्ट लिनुहोस्, बोल्नुहोस् वा टाइप गर्नुहोस्, र जाँच नतिजा हेर्नुहोस्।</p>
+  <div id="app"></div>
+  <footer>
+    <p>© Doko Apps · <a href="https://dokoapps.github.io/">Doko Apps</a> · उच्चारण र नमूना जवाफ सुझावका लागि हुन्; आवश्यक परे शिक्षकसँग पनि अभ्यास गर्नुहोस्।</p>
+  </footer>
+</div>
 <script>
+var LEVEL_NAMES = {all:"सबै", beginner:"बेसिक", intermediate:"मध्यम", advanced:"उन्नत"};
+var PASS = 70;
 var SCENES = [
-  {id:"interview", name:"अन्तर्वार्ता", lines:[
-    {q:"Tell me about yourself.", ne:"आफ्नो बारेमा भन्नुहोस्।", model:"My name is Ram. I have three years of work experience.", keys:["name","work","experience","years","am"]},
-    {q:"Why do you want this job?", ne:"तपाईं यो जागिर किन चाहनुहुन्छ?", model:"I want to learn and help the company grow.", keys:["job","learn","help","company","work","experience"]},
-    {q:"When can you start?", ne:"तपाईं कहिले सुरु गर्न सक्नुहुन्छ?", model:"I can start next week.", keys:["start","week","tomorrow","today","monday","soon","now"]}
-  ]},
-  {id:"shop", name:"पसल", lines:[
-    {q:"Hello, can I help you?", ne:"नमस्ते, म तपाईंलाई सहयोग गर्न सक्छु?", model:"Yes, I am looking for a shirt.", keys:["looking","shirt","need","want","yes"]},
-    {q:"What size do you need?", ne:"तपाईंलाई कुन साइज चाहिन्छ?", model:"Medium, please.", keys:["medium","large","small","size","please"]},
-    {q:"Do you want to pay by card or cash?", ne:"तपाईं कार्ड वा नगद कसरी तिर्नुहुन्छ?", model:"Cash, please.", keys:["cash","card","pay","please"]}
-  ]},
-  {id:"office", name:"कार्यालय", lines:[
-    {q:"Good morning. Did you finish the report?", ne:"शुभ प्रभात। तपाईंले रिपोर्ट सकाउनुभयो?", model:"Yes, I finished it this morning.", keys:["yes","finished","done","report","morning"]},
-    {q:"When can you send it to me?", ne:"तपाईंले मलाई कहिले पठाउन सक्नुहुन्छ?", model:"I will send it by noon.", keys:["send","today","noon","by","will","now"]},
-    {q:"Thanks. Can you join the meeting at two?", ne:"धन्यवाद। तपाईं दुईबजेको बैठकमा आउन सक्नुहुन्छ?", model:"Sure, I will be there.", keys:["sure","yes","there","will","okay","ok"]}
-  ]}
+  {id:"interview", name:"अन्तर्वार्ता", desc:"जागिरको अन्तर्वार्ता", tip:"Interview मा छोटो तर पूरा जवाफ दिनुहोस्: दाबी, उदाहरण र नतिजा। जस्तै: I have three years of experience, so I can handle daily targets.",
+   vocab:[["experience","अनुभव"],["responsibility","जिम्मेवारी"],["reliable","भरपर्दो"],["team player","टोलीमा मिलेर काम गर्ने"]],
+   lines:[
+    {lv:"beginner", q:"What is your name?", ne:"तपाईंको नाम के हो?", model:"My name is Ram.", groups:[["my name","i am","i'm","name is"],["ram","sita","hari","gita","bishal"]]},
+    {lv:"intermediate", q:"Tell me about your work experience.", ne:"आफ्नो काम अनुभवको बारेमा भन्नुहोस्।", model:"I have three years of experience in construction, mainly on site supervision.", groups:[["years","year"],["experience"],["work","worked","job","construction","site"]]},
+    {lv:"advanced", q:"Why should we hire you over other candidates?", ne:"अरू उम्मेदवारभन्दा तपाईंलाई किन रोज्नुपर्छ?", model:"I am a reliable and hard-working person. I learn quickly, and I can help the team meet its targets.", groups:[["reliable","hard-working","hard working","dedicated"],["learn","learning","adapt"],["team","company","target","goal"]]},
+    {lv:"advanced", q:"Where do you see yourself in five years?", ne:"पाँच वर्षपछि आफूलाई कहाँ देख्नुहुन्छ?", model:"I hope to grow with the company and take on more responsibility.", groups:[["grow","growth","develop","improve"],["responsibility","lead","manage","leadership"],["company","organization","team","here"]]}
+   ]},
+  {id:"shop", name:"पसल", desc:"लुगा किन्ने र बिल तिर्ने", tip:"Shop मा I'm looking for... र Do you have ... in ... भन्ने वाक्य धेरै काम लाग्छन्। Size को लागि Medium, Large भनेर सजिलै भन्न सकिन्छ।",
+   vocab:[["size","साइज"],["fitting room","ट्राई गर्ने कोठा"],["receipt","रसिद"],["discount","छुट"]],
+   lines:[
+    {lv:"beginner", q:"Can I help you?", ne:"म तपाईंलाई सहयोग गर्न सक्छु?", model:"Yes, I'm looking for a shirt.", groups:[["yes","yeah","sure"],["looking","need","want"],["shirt","jacket","pants","shoes","dress"]]},
+    {lv:"intermediate", q:"What size do you need?", ne:"तपाईंलाई कुन साइज चाहिन्छ?", model:"I need a medium, please.", groups:[["medium","large","small","size","xl"],["need","want"],["please"]]},
+    {lv:"advanced", q:"Would you like to try it on?", ne:"यसलाई लगाएर हेर्न चाहनुहुन्छ?", model:"Yes, please. Where is the fitting room?", groups:[["yes","sure","okay"],["try","fitting","wear"],["room","where","can i","may i"]]},
+    {lv:"advanced", q:"Your total is 1,500 rupees. Would you like to pay by card or cash?", ne:"जम्मा १,५०० रुपैयाँ हुन्छ। कार्ड वा नगद कसरी तिर्नुहुन्छ?", model:"I'll pay by card, please. Could I also get a receipt?", groups:[["card","cash"],["pay","payment"],["receipt","bill","invoice"]]}
+   ]},
+  {id:"office", name:"कार्यालय", desc:"कामको रिपोर्ट र बैठक", tip:"Office मा समय र काम स्पष्ट बताउनुहोस्: by noon, by tomorrow, this afternoon। विनम्र शब्द Sure, Certainly र Let me check पनि उपयोगी छन्।",
+   vocab:[["report","रिपोर्ट"],["deadline","अन्तिम म्याद"],["agenda","कार्यसूची"],["follow up","फलोअप गर्ने"]],
+   lines:[
+    {lv:"beginner", q:"Good morning. Did you finish the report?", ne:"शुभ प्रभात। तपाईंले रिपोर्ट सकाउनुभयो?", model:"Yes, I finished it this morning.", groups:[["yes","yeah"],["finished","done","completed"],["report","it"]]},
+    {lv:"intermediate", q:"When can you send it to me?", ne:"तपाईंले मलाई कहिले पठाउन सक्नुहुन्छ?", model:"I will send it to you by noon.", groups:[["send","email"],["noon","today","afternoon","by","tomorrow","now"],["will","can"]]},
+    {lv:"advanced", q:"Can you join the meeting at two? Please come prepared.", ne:"दुई बजेको बैठकमा आउन सक्नुहुन्छ? तयारीसहित आउनुहोस्।", model:"Sure, I will be there. Could you send me the agenda beforehand?", groups:[["sure","yes","okay","certainly"],["there","attend","join","be there"],["agenda","topics","details","points"]]},
+    {lv:"advanced", q:"The client wants a delay. How would you respond?", ne:"ग्राहकले ढिला गर्न चाहनुहुन्छ। तपाईं कसरी जवाफ दिनुहुन्छ?", model:"I understand the concern. Let me check the schedule and get back to you by tomorrow.", groups:[["understand","see","appreciate"],["check","look","review"],["schedule","timeline","plan"],["get back","update","follow up"]]}
+   ]},
+  {id:"restaurant", name:"रेस्टुरेन्ट", desc:"खाना अर्डर र एलर्जी", tip:"Restaurant मा I'd like ... भन्नु विनम्र हुन्छ। Allergy भए पहिल्यै भन्नुहोस्: I'm allergic to nuts.",
+   vocab:[["table for two","दुई जनाको टेबल"],["allergic","एलर्जी भएको"],["bill","बिल"],["delicious","स्वादिलो"]],
+   lines:[
+    {lv:"beginner", q:"Hello, a table for how many?", ne:"नमस्ते, कति जनाको टेबल?", model:"A table for two, please.", groups:[["two","2","three","3","four","4","one","1"],["table"],["please"]]},
+    {lv:"intermediate", q:"What would you like to drink?", ne:"तपाईं के पिउन चाहनुहुन्छ?", model:"I'd like a cup of tea, please.", groups:[["tea","coffee","water","juice","lassi"],["like","want","have"]]},
+    {lv:"advanced", q:"Are there any allergies I should know about?", ne:"मैले थाहा पाउनुपर्ने कुनै एलर्जी छ?", model:"Yes, I'm allergic to peanuts. Could you check the ingredients for me?", groups:[["allergic","allergy"],["peanut","nut","dairy","gluten","egg"],["ingredient","check","sure"]]},
+    {lv:"advanced", q:"How was everything?", ne:"सबै कस्तो भयो?", model:"The food was delicious, but the service was a bit slow.", groups:[["delicious","good","tasty","great","nice"],["service","waiter","staff"],["slow","long","wait"]]}
+   ]},
+  {id:"hotel", name:"होटल", desc:"चेक-इन र कोठाको समस्या", tip:"Hotel मा समस्या भए Excuse me, ... not working भनेर सुरु गर्नुहोस्। Reservation को नाम दिनुपर्छ।",
+   vocab:[["reservation","बुकिङ"],["check-in","चेक-इन"],["air conditioner","एसी"],["receptionist","रिसेप्सनिस्ट"]],
+   lines:[
+    {lv:"beginner", q:"Welcome. Do you have a reservation?", ne:"स्वागत छ। बुकिङ छ?", model:"Yes, under the name Sita.", groups:[["yes","yeah"],["reservation","booking","booked"],["name"]]},
+    {lv:"intermediate", q:"How many nights will you be staying?", ne:"तपाईं कति रात बस्नुहुन्छ?", model:"Three nights, from Monday to Thursday.", groups:[["night","nights","days"],["three","two","four","3","2","4"],["monday","tuesday","wednesday","thursday","friday","weekend","tomorrow"]]},
+    {lv:"advanced", q:"Would you like a room with a view?", ne:"दृश्य देखिने कोठा चाहनुहुन्छ?", model:"Yes, if possible, a room on a higher floor would be nice.", groups:[["yes","sure","please"],["view","floor","higher"],["possible","if","could"]]},
+    {lv:"advanced", q:"There is a problem with the air conditioner. What would you say to the receptionist?", ne:"एसीमा समस्या छ। रिसेप्सनिस्टलाई के भन्नुहुन्छ?", model:"Excuse me, the air conditioner in my room is not working. Could someone take a look as soon as possible?", groups:[["excuse me","sorry","hello"],["air conditioner","ac","air con"],["not working","broken","doesn't work","isn't working"],["look","fix","check"]]}
+   ]},
+  {id:"airport", name:"विमानस्थल", desc:"इमिग्रेसन र उडान ढिलाइ", tip:"Airport मा सोधिएको कुरामा छोटो र स्पष्ट जवाफ दिनुहोस्। Visit को उद्देश्य भने work, holiday वा family भन्न सकिन्छ।",
+   vocab:[["passport","राहदानी"],["purpose of visit","भ्रमणको उद्देश्य"],["declare","घोषणा गर्ने"],["departure","प्रस्थान"]],
+   lines:[
+    {lv:"beginner", q:"Passport, please.", ne:"राहदानी दिनुहोस्।", model:"Here is my passport.", groups:[["here","there you go"],["passport"]]},
+    {lv:"intermediate", q:"What is the purpose of your visit?", ne:"तपाईंको भ्रमणको उद्देश्य के हो?", model:"I am here for work.", groups:[["work","business","job","employment"],["visit","here","holiday","vacation","family"]]},
+    {lv:"advanced", q:"Do you have anything to declare?", ne:"घोषणा गर्नुपर्ने कुनै सामान छ?", model:"No, I have nothing to declare.", groups:[["no","nothing","not"],["declare","anything","nothing"]]},
+    {lv:"advanced", q:"Your flight is delayed by two hours. What do you do?", ne:"तपाईंको उडान दुई घण्टा ढिला भएको छ। तपाईं के गर्नुहुन्छ?", model:"Could you tell me the new departure time, and where can I get a voucher for food?", groups:[["time","when"],["departure","flight","gate"],["voucher","food","meal","compensation"]]}
+   ]},
+  {id:"phone", name:"फोन कल", desc:"फोनमा सन्देश र स्पष्ट बोल्ने", tip:"फोनमा ढिलो र स्पष्ट बोल्नुहोस्। Can you repeat that, please? वा Could you speak a bit slower? भन्न नहिचकिचाउनुहोस्।",
+   vocab:[["calling","फोन गर्ने"],["message","सन्देश"],["call back","फेरि फोन गर्ने"],["speaking","बोलिरहेको"]],
+   lines:[
+    {lv:"beginner", q:"Hello, who is calling?", ne:"नमस्ते, को बोलिरहनुभएको छ?", model:"Hello, this is Ram speaking.", groups:[["this is","i am","speaking","it's"],["ram","sita","hari","name"]]},
+    {lv:"intermediate", q:"Can I take a message?", ne:"सन्देश लिन सक्छु?", model:"Yes, please tell him that Sita called.", groups:[["yes","sure","please"],["message","tell","let"],["called","call","phoned"]]},
+    {lv:"advanced", q:"He is in a meeting right now. Would you like to leave a message or call back later?", ne:"उहाँ अहिले बैठकमा हुनुहुन्छ। सन्देश छोड्नुहुन्छ कि पछि फोन गर्नुहुन्छ?", model:"I'd like to leave a message, please. Could he call me back this afternoon?", groups:[["leave","message"],["call back","call me","call"],["afternoon","later","tomorrow","today"]]},
+    {lv:"advanced", q:"I'm sorry, the line is breaking up. Could you repeat that?", ne:"माफ गर्नुहोस्, लाइन बिग्रिँदैछ। फेरि भन्नुहुन्छ?", model:"Sorry, I didn't catch that. Could you speak a little louder or call me back?", groups:[["sorry","pardon","excuse"],["catch","hear","understand"],["repeat","again","louder","slower","call me back"]]}
+   ]},
+  {id:"doctor", name:"डाक्टर", desc:"लक्षण र औषधिको निर्देशन", tip:"डाक्टरलाई लक्षण बताउँदा कहिलेदेखि भयो भन्नुहोस्। औषधि खानुअघि Do I take it before or after food? जस्ता प्रश्न सोध्नुहोस्।",
+   vocab:[["headache","टाउको दुखाइ"],["fever","ज्वरो"],["prescription","प्रेस्क्रिप्सन"],["dose","मात्रा"]],
+   lines:[
+    {lv:"beginner", q:"What is your problem?", ne:"तपाईंको समस्या के हो?", model:"I have a headache and fever.", groups:[["headache","pain","fever","cough","stomach","cold"]]},
+    {lv:"intermediate", q:"How long have you had these symptoms?", ne:"यी लक्षण कति दिनदेखि छन्?", model:"For about three days.", groups:[["days","day","week","weeks","hours","since"]]},
+    {lv:"advanced", q:"Are you allergic to any medicines?", ne:"कुनै औषधिप्रति एलर्जी छ?", model:"No, I'm not allergic to anything, but I'm taking medicine for blood pressure.", groups:[["no","not"],["allergic","allergy"],["medicine","medication","tablets","pills"]]},
+    {lv:"advanced", q:"Take this medicine twice a day after food. Do you understand?", ne:"यो औषधि दिनको दुई पटक खानापछि खानुहोस्। बुझ्नुभयो?", model:"Yes, I understand. Should I take it with water, and what if I miss a dose?", groups:[["yes","understand","got it"],["water","food","meal"],["miss","forget","missed"],["dose","tablet","pill"]]}
+   ]}
 ];
-var KEY = "sue-progress";
-var sceneIndex = 0, lineIndex = 0, score = 0, answered = false;
+var KEY = "sue2-progress";
+var state = {view:"home", level:"all", scene:null, lines:[], idx:0, scores:[], hintOn:false, checked:false};
 var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-function loadProgress(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
-function saveProgress(o){ try { localStorage.setItem(KEY, JSON.stringify(o)); } catch(e){} }
-function say(text){
+
+function loadP(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+function saveP(p){ try { localStorage.setItem(KEY, JSON.stringify(p)); } catch(e){} }
+function stars(pct){ if (pct == null) return "☆☆☆"; if (pct >= 90) return "★★★"; if (pct >= 70) return "★★☆"; if (pct >= 50) return "★☆☆"; return "☆☆☆"; }
+function speak(text){
   if (!("speechSynthesis" in window)) return;
-  var u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.95;
+  var u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.9;
   window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
 }
-function normalize(s){ return (" " + s.toLowerCase().replace(/[^a-zs']/g, " ").replace(/s+/g, " ") + " "); }
-function judge(answer, keys){
-  var words = normalize(answer), hits = keys.filter(function(k){ return words.indexOf(" " + k + " ") !== -1; });
-  return {pass: hits.length >= 1 && answer.trim().length > 0, hits: hits};
-}
-function renderScenes(){
-  var box = document.getElementById("scenes"); box.innerHTML = "";
-  SCENES.forEach(function(s, i){
-    var b = document.createElement("button");
-    b.className = i === sceneIndex ? "" : "ghost"; b.textContent = s.name;
-    b.onclick = function(){ sceneIndex = i; lineIndex = 0; score = 0; render(); };
-    box.appendChild(b);
+function norm(s){ return " " + s.toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ") + " "; }
+function scoreLine(answer, groups){
+  var text = norm(answer), missed = [], hit = 0;
+  groups.forEach(function(g){
+    var ok = g.some(function(alt){ return text.indexOf(" " + alt.toLowerCase() + " ") !== -1; });
+    if (ok) hit++; else missed.push(g[0]);
   });
+  return {pct: Math.round(hit / groups.length * 100), missed: missed};
 }
-function renderLine(){
-  var stage = document.getElementById("stage"); stage.innerHTML = "";
-  var scene = SCENES[sceneIndex], line = scene.lines[lineIndex];
-  var card = document.createElement("div"); card.className = "card";
-  var q = document.createElement("p"); q.className = "en"; q.textContent = line.q;
-  var ne = document.createElement("p"); ne.className = "ne"; ne.textContent = line.ne;
-  card.appendChild(q); card.appendChild(ne);
-  var row = document.createElement("div"); row.className = "row";
-  var listen = document.createElement("button"); listen.className = "ghost"; listen.textContent = "🔊 प्रश्न सुन्नुहोस्";
-  listen.onclick = function(){ say(line.q); };
-  row.appendChild(listen);
-  var mic = document.createElement("button"); mic.className = "ghost"; mic.textContent = "🎤 बोल्नुहोस्";
-  if (!Rec) { mic.disabled = true; mic.textContent = "🎤 यो browser मा बोल्ने सुविधा छैन"; }
+function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function btn(text, cls, fn){ var b = el("button", cls, text); b.onclick = fn; return b; }
+function setTop(show){ document.getElementById("homeBtn").style.display = show ? "" : "none"; }
+
+function renderHome(){
+  setTop(false);
+  var app = document.getElementById("app"); app.innerHTML = "";
+  var p = loadP(), done = 0, sum = 0;
+  SCENES.forEach(function(s){ if (p[s.id] != null) { done++; sum += p[s.id]; } });
+  var stats = el("div", "stats");
+  stats.appendChild(statBox(done + " / " + SCENES.length, "पूरा गरिएका दृश्य"));
+  stats.appendChild(statBox(done ? Math.round(sum / done) + "%" : "—", "औसत अंक"));
+  stats.appendChild(statBox(SCENES.length * 4 + "", "जम्मा वाक्य"));
+  app.appendChild(stats);
+  var chips = el("div", "chips");
+  Object.keys(LEVEL_NAMES).forEach(function(k){
+    var b = btn(LEVEL_NAMES[k], state.level === k ? "on" : "ghost", function(){ state.level = k; renderHome(); });
+    chips.appendChild(b);
+  });
+  app.appendChild(chips);
+  app.appendChild(el("p", "muted", "स्तर छान्नुहोस्: बेसिक = सजिलो, मध्यम = सामान्य कुराकानी, उन्नत = विस्तृत जवाफ।"));
+  var grid = el("div", "grid");
+  SCENES.forEach(function(s){
+    var count = s.lines.filter(function(l){ return state.level === "all" || l.lv === state.level; }).length;
+    var card = el("div", "card scene");
+    card.appendChild(el("h3", null, s.name));
+    card.appendChild(el("p", null, s.desc + " · " + count + " वाक्य"));
+    card.appendChild(el("div", "stars", stars(p[s.id])));
+    card.appendChild(el("p", "muted", p[s.id] != null ? "सर्वोत्तम अंक: " + p[s.id] + "%" : "अहिलेसम्म अभ्यास गरिएको छैन"));
+    card.onclick = function(){ startScene(s.id); };
+    grid.appendChild(card);
+  });
+  app.appendChild(grid);
+}
+function statBox(big, small){ var d = el("div", "stat"); d.appendChild(el("b", null, big)); d.appendChild(el("span", null, small)); return d; }
+
+function startScene(id){
+  var s = SCENES.find(function(x){ return x.id === id; });
+  state.view = "lesson"; state.scene = s;
+  state.lines = s.lines.filter(function(l){ return state.level === "all" || l.lv === state.level; });
+  state.idx = 0; state.scores = []; state.hintOn = false; state.checked = false;
+  renderLesson();
+}
+function renderLesson(){
+  setTop(true);
+  var s = state.scene, line = state.lines[state.idx], app = document.getElementById("app"); app.innerHTML = "";
+  var bar = el("div", "bar"); var fill = el("span"); fill.style.width = Math.round(state.idx / state.lines.length * 100) + "%"; bar.appendChild(fill); app.appendChild(bar);
+  app.appendChild(el("p", "muted", s.name + " · प्रश्न " + (state.idx + 1) + " / " + state.lines.length + " · स्तर: " + LEVEL_NAMES[line.lv]));
+  var card = el("div", "card");
+  card.appendChild(el("p", "en", line.q));
+  card.appendChild(el("p", "ne", line.ne));
+  var row = el("div", "row");
+  row.appendChild(btn("🔊 प्रश्न सुन्नुहोस्", "ghost", function(){ speak(line.q); }));
+  row.appendChild(btn("💡 हिन्ट", "ghost", function(){ state.hintOn = true; renderLesson(); }));
+  var mic = btn(Rec ? "🎤 बोल्नुहोस्" : "🎤 यो browser मा छैन", "ghost", null);
+  if (!Rec) mic.disabled = true;
   row.appendChild(mic);
-  var input = document.createElement("input"); input.type = "text"; input.placeholder = "यहाँ अंग्रेजीमा जवाफ टाइप गर्नुहोस्";
-  var fb = document.createElement("p"); fb.className = "model";
-  var submit = document.createElement("button"); submit.textContent = "जाँच्नुहोस्";
-  function check(){
-    if (answered) return;
-    var res = judge(input.value, line.keys);
-    answered = true;
-    if (res.pass) { score++; fb.className = "model ok"; fb.textContent = "राम्रो! जवाफमा केही शब्द मिल्यो।"; }
-    else { fb.className = "model no"; fb.textContent = "अलि फरक छ। नमूना जवाफ हेर्नुहोस्।"; }
-    fb.textContent += "  नमूना: " + line.model;
-    submit.disabled = true; mic.disabled = true;
-    var next = document.createElement("button"); next.textContent = lineIndex < scene.lines.length - 1 ? "अर्को प्रश्न" : "नतिजा हेर्नुहोस्";
-    next.onclick = function(){
-      if (lineIndex < scene.lines.length - 1) { lineIndex++; answered = false; renderLine(); }
-      else { finish(); }
-    };
-    row.appendChild(next);
+  card.appendChild(row);
+  if (state.hintOn) {
+    var words = line.model.split(" ").slice(0, 3).join(" ");
+    card.appendChild(el("p", "hint", "हिन्ट: जवाफ यसरी सुरु हुन सक्छ: " + words + " …"));
   }
-  submit.onclick = check;
+  var input = el("input"); input.type = "text"; input.placeholder = "यहाँ अंग्रेजीमा जवाफ टाइप गर्नुहोस्"; input.style.marginTop = "12px";
+  input.onkeydown = function(e){ if (e.key === "Enter" && !state.checked) check(); };
+  card.appendChild(input);
+  var fb = el("div", "fb"); fb.style.display = "none"; card.appendChild(fb);
+  var actions = el("div", "row");
+  var submit = btn("जाँच्नुहोस्", "", function(){ check(); });
+  actions.appendChild(submit);
+  card.appendChild(actions);
+  app.appendChild(card);
   if (Rec) {
     mic.onclick = function(){
       var r = new Rec(); r.lang = "en-US"; r.interimResults = false; r.maxAlternatives = 1;
       mic.disabled = true; mic.textContent = "🎤 सुनिँदै…";
       r.onresult = function(e){ input.value = e.results[0][0].transcript; mic.disabled = false; mic.textContent = "🎤 फेरि बोल्नुहोस्"; check(); };
-      r.onerror = function(){ mic.disabled = false; mic.textContent = "🎤 बोल्नुहोस्"; fb.textContent = "आवाज सुनिएन। टाइप गर्नुहोस्।"; };
+      r.onerror = function(){ mic.disabled = false; mic.textContent = "🎤 बोल्नुहोस्"; fb.style.display = ""; fb.textContent = "आवाज सुनिएन। टाइप गरेर जाँच्नुहोस्।"; };
       r.onend = function(){ mic.disabled = false; if (mic.textContent === "🎤 सुनिँदै…") mic.textContent = "🎤 बोल्नुहोस्"; };
       r.start();
     };
   }
-  row.appendChild(submit);
-  card.appendChild(input);
-  card.appendChild(row);
-  card.appendChild(fb);
-  stage.appendChild(card);
+  function check(){
+    if (state.checked) return;
+    var answer = input.value.trim();
+    if (!answer) { fb.style.display = ""; fb.innerHTML = ""; fb.appendChild(el("p", "no", "पहिले जवाफ बोल्नुहोस् वा टाइप गर्नुहोस्।")); return; }
+    var res = scoreLine(answer, line.groups);
+    state.checked = true; state.scores.push(res.pct);
+    fb.style.display = ""; fb.innerHTML = "";
+    fb.appendChild(el("p", res.pct >= PASS ? "ok" : "no", (res.pct >= PASS ? "राम्रो! " : "अलि फरक छ। ") + "अंक: " + res.pct + "%"));
+    if (res.missed.length) fb.appendChild(el("p", "muted", "यसमा थपिएन: " + res.missed.join(", ")));
+    fb.appendChild(el("p", null, "नमूना जवाफ: " + line.model));
+    fb.appendChild(el("p", "muted", "तपाईंको जवाफ: " + answer));
+    submit.disabled = true; input.disabled = true; mic.disabled = true;
+    var last = state.idx === state.lines.length - 1;
+    actions.appendChild(btn("🔊 नमूना सुन्नुहोस्", "ghost", function(){ speak(line.model); }));
+    actions.appendChild(btn(last ? "नतिजा हेर्नुहोस्" : "अर्को प्रश्न", "", function(){
+      if (last) finish(); else { state.idx++; state.checked = false; state.hintOn = false; renderLesson(); }
+    }));
+  }
+  var vocab = el("details");
+  vocab.appendChild(el("summary", null, "शब्दावली र सुझाव"));
+  var t = el("table");
+  s.vocab.forEach(function(v){ var tr = el("tr"); tr.appendChild(el("td", null, v[0])); tr.appendChild(el("td", "muted", v[1])); t.appendChild(tr); });
+  vocab.appendChild(t);
+  vocab.appendChild(el("p", "muted", "सुझाव: " + s.tip));
+  app.appendChild(vocab);
   input.focus();
-  var prog = document.getElementById("status");
-  prog.textContent = scene.name + ": प्रश्न " + (lineIndex + 1) + " / " + scene.lines.length;
-  document.getElementById("bar").style.width = Math.round(lineIndex / scene.lines.length * 100) + "%";
 }
 function finish(){
-  var scene = SCENES[sceneIndex], p = loadProgress();
-  p[scene.id] = Math.max(p[scene.id] || 0, score); saveProgress(p);
-  var stage = document.getElementById("stage"); stage.innerHTML = "";
-  var card = document.createElement("div"); card.className = "card";
-  var t = document.createElement("p"); t.className = "en"; t.textContent = scene.name + " पूरा भयो";
-  var s = document.createElement("p"); s.className = "ne"; s.textContent = "तपाईंले " + scene.lines.length + " मध्ये " + score + " प्रश्नमा जवाफ मिलाउनुभयो।";
-  var again = document.createElement("button"); again.textContent = "फेरि अभ्यास गर्नुहोस्";
-  again.onclick = function(){ lineIndex = 0; score = 0; answered = false; render(); };
-  card.appendChild(t); card.appendChild(s); card.appendChild(again);
-  stage.appendChild(card);
-  document.getElementById("bar").style.width = "100%";
-  document.getElementById("status").textContent = "सबै दृश्यको सर्वोत्तम नतिजा सुरक्षित छ।";
+  var s = state.scene, scores = state.scores, avg = Math.round(scores.reduce(function(a,b){ return a+b; }, 0) / scores.length);
+  var p = loadP(); p[s.id] = Math.max(p[s.id] || 0, avg); saveP(p);
+  var app = document.getElementById("app"); app.innerHTML = "";
+  var bar = el("div", "bar"); var fill = el("span"); fill.style.width = "100%"; bar.appendChild(fill); app.appendChild(bar);
+  var card = el("div", "card");
+  card.appendChild(el("p", "en", s.name + " पूरा भयो"));
+  card.appendChild(el("p", "ne", "औसत अंक: " + avg + "% · " + stars(avg) + (avg >= PASS ? " · पास" : " · फेरि अभ्यास गर्नुहोस्")));
+  var list = el("table");
+  state.lines.forEach(function(l, i){ var tr = el("tr"); tr.appendChild(el("td", null, (i+1) + ". " + l.q)); tr.appendChild(el("td", scores[i] >= PASS ? "ok" : "no", scores[i] + "%")); list.appendChild(tr); });
+  card.appendChild(list);
+  var row = el("div", "row");
+  row.appendChild(btn("फेरि अभ्यास", "", function(){ startScene(s.id); }));
+  row.appendChild(btn("अर्को दृश्य", "ghost", function(){ var i = SCENES.indexOf(s); startScene(SCENES[(i+1) % SCENES.length].id); }));
+  row.appendChild(btn("होम", "ghost", function(){ state.view = "home"; renderHome(); }));
+  card.appendChild(row);
+  app.appendChild(card);
 }
-function render(){
-  renderScenes();
-  answered = false;
-  renderLine();
-}
-render();
+document.getElementById("homeBtn").onclick = function(){ state.view = "home"; renderHome(); };
+renderHome();
 </script>
 </body>
 </html>
